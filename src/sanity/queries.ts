@@ -532,3 +532,64 @@ export const bookingPageQuery = groq`
     heroSubtitle
   }
 `
+
+// ─── ROUTE MAP ───────────────────────────────────────────────────────────────
+//
+// Map places exist as NL + EN siblings that share a `key`. The query returns
+// both the requested language and NL so the data layer can fill gaps per key.
+
+export const mapPlacesQuery = groq`
+  *[_type == "mapPlace" && language in [$lang, "nl"] && defined(key) && defined(coordinates)] {
+    _id, _rev, _type,
+    language,
+    key,
+    name,
+    shortName,
+    placeType,
+    about,
+    coordinates,
+    labelSide,
+    wildlife
+  }
+`
+
+// Itinerary days carry references to map places; only the language-neutral
+// `key` is projected so a day may point at either language sibling.
+export const routeMapTripsQuery = groq`
+  *[_type == "trip" && active == true && language == $lang]
+  | order(daysCount asc, price asc) {
+    _id, _rev,
+    title,
+    "slug": slug.current,
+    duration,
+    daysCount,
+    price,
+    priceType,
+    difficulty,
+    itinerary[] {
+      day,
+      title,
+      "placeKey": mapPlace->key,
+      "viaKeys": mapVia[]->key
+    }
+  }
+`
+
+export const routeMapPageQuery = groq`
+  *[_type == "routeMapPage" && language == $lang][0] {
+    _id, _rev,
+    heroTitle,
+    heroTitleAccent,
+    heroIntro,
+    legendOvernightLabel,
+    legendEnRouteLabel,
+    legendRouteLabel,
+    legendOtherTripLabel,
+    basesLabel,
+    tripLinkLabel,
+    wildlifeHeading,
+    animalFilterHeading,
+    footnote,
+    ${SEO_PROJECTION}
+  }
+`

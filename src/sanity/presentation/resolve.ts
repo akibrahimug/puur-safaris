@@ -110,6 +110,22 @@ export const resolve: PresentationPluginOptions['resolve'] = {
         return { locations: [{ title: 'Blog Inzenden', href: `${prefix}${path}` }] }
       },
     }),
+    routeMapPage: defineLocations({
+      select: { title: 'heroTitle', language: 'language' },
+      resolve: (doc) => {
+        const prefix = langPrefix(doc?.language)
+        const path = doc?.language === 'en' ? '/route-map' : '/routekaart'
+        return { locations: [{ title: 'Routekaart', href: `${prefix}${path}` }] }
+      },
+    }),
+    mapPlace: defineLocations({
+      select: { title: 'name', language: 'language' },
+      resolve: (doc) => {
+        const prefix = langPrefix(doc?.language)
+        const path = doc?.language === 'en' ? '/route-map' : '/routekaart'
+        return { locations: [{ title: 'Routekaart', href: `${prefix}${path}` }] }
+      },
+    }),
     bookingPage: defineLocations({
       select: { title: 'heroTitle', language: 'language' },
       resolve: (doc) => ({ locations: [{ title: 'Boeken', href: `${langPrefix(doc?.language)}` }] }),

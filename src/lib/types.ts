@@ -459,3 +459,54 @@ export interface BookingPage {
   heroImage?: SanityImage
   heroSubtitle?: string
 }
+
+// ─── ROUTE MAP ──────────────────────────────────────────────────────────────
+
+export interface MapPlace {
+  _id: string
+  _rev?: string
+  language?: string
+  key: string
+  name: string
+  shortName?: string
+  placeType?: string
+  about?: string
+  coordinates: { lat: number; lng: number }
+  labelSide?: 'r' | 'l' | 't' | 'b'
+  wildlife?: string[]
+}
+
+export interface RouteMapTripDay {
+  day: number
+  title?: string
+  placeKey?: string | null
+  viaKeys?: (string | null)[] | null
+}
+
+export interface RouteMapTrip {
+  _id: string
+  title: string
+  slug: string
+  duration?: string
+  daysCount?: number
+  price: number
+  priceType?: 'per_person' | 'per_group'
+  difficulty?: 'easy' | 'moderate' | 'challenging'
+  itinerary?: RouteMapTripDay[]
+}
+
+export interface RouteMapPage {
+  heroTitle?: string
+  heroTitleAccent?: string
+  heroIntro?: string
+  legendOvernightLabel?: string
+  legendEnRouteLabel?: string
+  legendRouteLabel?: string
+  legendOtherTripLabel?: string
+  basesLabel?: string
+  tripLinkLabel?: string
+  wildlifeHeading?: string
+  animalFilterHeading?: string
+  footnote?: string
+  seo?: SeoFields
+}

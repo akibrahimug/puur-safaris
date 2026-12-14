@@ -16,6 +16,7 @@ describe('localePath', () => {
     expect(localePath('nl', 'privacy')).toBe('/nl/privacybeleid')
     expect(localePath('nl', 'terms')).toBe('/nl/algemene-voorwaarden')
     expect(localePath('nl', 'blogSubmit')).toBe('/nl/blog/inzenden')
+    expect(localePath('nl', 'routeMap')).toBe('/nl/routekaart')
   })
 
   it('uses the English segment for en locale on the same routes', () => {
@@ -25,6 +26,7 @@ describe('localePath', () => {
     expect(localePath('en', 'safariDetail', '6-dagen-jinja-en-sipi-falls')).toBe(
       '/en/safaris/6-dagen-jinja-en-sipi-falls',
     )
+    expect(localePath('en', 'routeMap')).toBe('/en/route-map')
   })
 
   it('appends the locale-specific slugTail for routes that have one', () => {
@@ -61,6 +63,7 @@ describe('getNlRewrites', () => {
   it('includes a rewrite for every route whose nl/en segments differ', () => {
     const rewrites = getNlRewrites()
     expect(rewrites).toContainEqual({ source: '/nl/bestemmingen', destination: '/nl/destinations' })
+    expect(rewrites).toContainEqual({ source: '/nl/routekaart', destination: '/nl/route-map' })
     expect(rewrites).toContainEqual({ source: '/nl/bestemmingen/:slug', destination: '/nl/destinations/:slug' })
     expect(rewrites).toContainEqual({
       source: '/nl/safari-reizen/:slug/boeken',

@@ -15,7 +15,10 @@ export async function POST(req: NextRequest) {
     if (_type === 'trip') {
       revalidatePath('/safaris', 'page')
       revalidatePath('/safaris/[slug]', 'page')
+      revalidatePath('/route-map', 'page')
       revalidatePath('/', 'page')
+    } else if (_type === 'mapPlace' || _type === 'routeMapPage') {
+      revalidatePath('/route-map', 'page')
     } else if (_type === 'destination') {
       revalidatePath('/destinations', 'page')
       revalidatePath('/destinations/[slug]', 'page')

@@ -1,4 +1,11 @@
-import { defineField, defineType } from 'sanity'
+import { defineField, defineType, type ReferenceFilterResolver } from 'sanity'
+
+// Editors only see map places in the same language as the trip they're
+// editing (each place exists as an NL and an EN sibling).
+const sameLanguagePlaces: ReferenceFilterResolver = ({ document }) => ({
+  filter: 'language == $lang',
+  params: { lang: typeof document?.language === 'string' ? document.language : 'nl' },
+})
 
 export default defineType({
   name: 'itineraryDay',
@@ -31,6 +38,23 @@ export default defineType({
       description: 'Bijv. "Amboseli Serena Lodge"',
     }),
     defineField({
+      name: 'mapPlace',
+      title: 'Kaartlocatie (overnachting)',
+      type: 'reference',
+      to: [{ type: 'mapPlace' }],
+      description: 'Waar je deze nacht slaapt. Bepaalt de stip en de route op de routekaart.',
+      options: { filter: sameLanguagePlaces },
+      validation: (Rule) =>
+        Rule.required().warning('Zonder kaartlocatie verschijnt deze dag niet op de routekaart.'),
+    }),
+    defineField({
+      name: 'mapVia',
+      title: 'Onderweg bezocht (kaart)',
+      type: 'array',
+      of: [{ type: 'reference', to: [{ type: 'mapPlace' }], options: { filter: sameLanguagePlaces } }],
+      description: 'Plekken die je deze dag onderweg bezoekt zonder er te overnachten, in volgorde.',
+    }),
+    defineField({
       name: 'meals',
       title: 'Inbegrepen Maaltijden',
       type: 'array',
@@ -46,9 +70,12 @@ export default defineType({
     }),
   ],
   preview: {
-    select: { title: 'title', subtitle: 'day' },
-    prepare({ title, subtitle }) {
-      return { title: `Dag ${subtitle}: ${title}` }
+    select: { title: 'title', subtitle: 'day', place: 'mapPlace.name' },
+    prepare({ title, subtitle, place }) {
+      return {
+        title: `Dag ${subtitle}: ${title}`,
+        subtitle: place ?? 'Geen kaartlocatie',
+      }
     },
   },
 })
