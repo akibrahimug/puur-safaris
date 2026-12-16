@@ -63,10 +63,14 @@ test.describe('Route map', () => {
     const tooltip = page.getByTestId('route-map-tooltip')
     await expect(tooltip).toBeVisible()
 
-    const map = await main(page).getByRole('img', { name: /map of uganda/i }).boundingBox()
-    const card = await tooltip.boundingBox()
-    if (!map || !card) throw new Error('map or tooltip has no box')
-    expect(card.y).toBeGreaterThanOrEqual(map.y + map.height)
+    // Measure both boxes in one go: the page may still be scrolling, so two
+    // separate boundingBox() calls can see different scroll positions.
+    const cardTopMinusMapBottom = await tooltip.evaluate((card) => {
+      const map = card.parentElement?.querySelector('svg[role="img"]')
+      if (!map) throw new Error('map not found next to the tooltip')
+      return card.getBoundingClientRect().top - map.getBoundingClientRect().bottom
+    })
+    expect(cardTopMinusMapBottom).toBeGreaterThanOrEqual(0)
   })
 
   test('the animal filter dims the days where that animal is not found', async ({ page }) => {
