@@ -9,6 +9,7 @@ import { useTheme } from "next-themes";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { LanguageToggle } from "@/components/ui/language-toggle";
+import { DevTag, routeMapDevLink } from "@/components/layout/dev-nav-link"; // DEV-ROUTE(route-map)
 import { localePath, cmsPathToLocale } from "@/i18n/routes";
 import { sanityImageUrl } from "@/sanity/image";
 import type { Locale } from "@/i18n/config";
@@ -49,6 +50,7 @@ export function Header({ settings, locale = "nl", labels }: HeaderProps) {
         href: `/${locale}${cmsPathToLocale(stegaClean(link.href), loc)}`,
       }))
     : [];
+  navLinks.push(routeMapDevLink(loc)); // DEV-ROUTE(route-map)
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMounted(true), []);
@@ -127,6 +129,7 @@ export function Header({ settings, locale = "nl", labels }: HeaderProps) {
                 }`}
               >
                 {stegaClean(link.label)}
+                {"dev" in link && <DevTag /> /* DEV-ROUTE(route-map) */}
                 <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-gold transition-all duration-300 group-hover:w-full" />
               </Link>
             ))}
@@ -237,6 +240,7 @@ export function Header({ settings, locale = "nl", labels }: HeaderProps) {
                     onClick={() => setMenuOpen(false)}
                   >
                     {stegaClean(link.label)}
+                    {"dev" in link && <DevTag /> /* DEV-ROUTE(route-map) */}
                   </Link>
                 ))}
                 {settings?.phone && (

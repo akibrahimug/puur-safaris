@@ -17,6 +17,8 @@ import blogSubmissionPage from './documents/blog-submission-page'
 import booking from './documents/booking'
 import bookingPage from './documents/booking-page'
 import legalPage from './documents/legal-page'
+import mapPlace from './documents/map-place'
+import routeMapPage from './documents/route-map-page'
 import itineraryDay from './objects/itinerary-day'
 import galleryImage from './objects/gallery-image'
 import seoFields from './objects/seo-fields'
@@ -44,6 +46,8 @@ export const schemaTypes = [
   withLanguage(blogSubmissionPage),
   withLanguage(bookingPage),
   withLanguage(legalPage),
+  withLanguage(mapPlace),
+  withLanguage(routeMapPage),
   // Non-translatable documents
   booking,
   testimonial,

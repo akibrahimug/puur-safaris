@@ -35,6 +35,8 @@ const TRANSLATABLE_TYPES = [
   "bookingPage",
   "siteSettings",
   "legalPage",
+  "mapPlace",
+  "routeMapPage",
 ];
 
 /* ── Singleton page type IDs ───────────────────────────────────────── */
@@ -54,6 +56,7 @@ const singletonPages = [
   { type: "eigenReisschemaPage", title: "Eigen Reisschema Pagina" },
   { type: "blogSubmissionPage", title: "Blog Inzenden Pagina" },
   { type: "bookingPage", title: "Boekingen Pagina" },
+  { type: "routeMapPage", title: "Routekaart Pagina" },
 ];
 
 const singletonTypeNames = new Set<string>([
@@ -159,6 +162,7 @@ export default defineConfig({
           .items([
             S.documentTypeListItem("trip").title("Safari Reizen"),
             S.documentTypeListItem("destination").title("Bestemmingen"),
+            S.documentTypeListItem("mapPlace").title("Kaartlocaties"),
             S.documentTypeListItem("blogPost").title("Blog Berichten"),
             S.documentTypeListItem("testimonial").title("Getuigenissen"),
             S.documentTypeListItem("googleReview").title("Google Reviews"),
@@ -264,6 +268,7 @@ export default defineConfig({
         blogPost: "Blog bericht",
         trip: "Safari reis",
         destination: "Bestemming",
+        mapPlace: "Kaartlocatie",
         googleReview: "Google review",
       };
       const typeLabel = deleteLabels[context.schemaType];

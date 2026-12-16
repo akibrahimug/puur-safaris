@@ -54,7 +54,14 @@ describe('POST /api/revalidate', () => {
     expect(body).toEqual({ revalidated: true, type: 'trip' })
     expect(revalidatePath).toHaveBeenCalledWith('/safaris', 'page')
     expect(revalidatePath).toHaveBeenCalledWith('/safaris/[slug]', 'page')
+    expect(revalidatePath).toHaveBeenCalledWith('/route-map', 'page')
     expect(revalidatePath).toHaveBeenCalledWith('/', 'page')
+  })
+
+  it.each(['mapPlace', 'routeMapPage'])('revalidates the route map when _type is %s', async (type) => {
+    await POST(makeReq({ _type: type }, { 'x-revalidate-secret': 'super-secret' }))
+    expect(revalidatePath).toHaveBeenCalledWith('/route-map', 'page')
+    expect(revalidatePath).toHaveBeenCalledTimes(1)
   })
 
   it('revalidates destination paths when _type is destination', async () => {

@@ -14,6 +14,7 @@
  * For `language === "nl"` (the source of truth), only step 1 is used.
  */
 
+import { stegaClean } from '@sanity/client/stega'
 import { sanityFetch } from '@/sanity/live'
 import { defaultLocale } from '@/i18n/config'
 import { maybeTranslate, maybeTranslateArray } from '@/lib/translation'
@@ -43,6 +44,9 @@ import {
   blogSubmissionPageQuery,
   bookingPageQuery,
   legalPageQuery,
+  mapPlacesQuery,
+  routeMapTripsQuery,
+  routeMapPageQuery,
 } from '@/sanity/queries'
 
 import type {
@@ -65,6 +69,9 @@ import type {
   BlogSubmissionPage,
   LegalPage,
   BookingPage,
+  MapPlace,
+  RouteMapTrip,
+  RouteMapPage,
 } from './types'
 
 /**
@@ -292,4 +299,41 @@ export async function getLegalPage(slugs: string[], language: string = defaultLo
 
 export async function getBookingPage(language: string = defaultLocale): Promise<BookingPage | null> {
   return fetchAndTranslate(bookingPageQuery, 'bookingPage', language)
+}
+
+// ─── Route Map ───────────────────────────────────────────────────────────────
+
+/** Active trips with their itinerary's map-place keys, shortest first. */
+export async function getRouteMapTrips(language: string = defaultLocale): Promise<RouteMapTrip[]> {
+  return fetchArrayAndTranslate<RouteMapTrip>(routeMapTripsQuery, 'trip', language)
+}
+
+/**
+ * Every map place in the requested language. A place whose sibling in that
+ * language doesn't exist yet falls back to its NL doc, auto-translated, so a
+ * new NL place never silently disappears from the EN map.
+ */
+export async function getMapPlaces(language: string = defaultLocale): Promise<MapPlace[]> {
+  const { data } = await sanityFetch({ query: mapPlacesQuery, params: { lang: language } })
+  const rows = (data ?? []) as MapPlace[]
+
+  const byKey = new Map<string, MapPlace>()
+  for (const row of rows) {
+    if (stegaClean(row.language) === language) byKey.set(stegaClean(row.key), row)
+  }
+  const missing = rows.filter(
+    (row) => stegaClean(row.language) === defaultLocale && !byKey.has(stegaClean(row.key)),
+  )
+  const filled = await maybeTranslateArray(
+    missing as unknown as Record<string, unknown>[],
+    'mapPlace',
+    language,
+  )
+  for (const row of filled as unknown as MapPlace[]) byKey.set(stegaClean(row.key), row)
+
+  return [...byKey.values()]
+}
+
+export async function getRouteMapPage(language: string = defaultLocale): Promise<RouteMapPage | null> {
+  return fetchAndTranslate<RouteMapPage>(routeMapPageQuery, 'routeMapPage', language)
 }

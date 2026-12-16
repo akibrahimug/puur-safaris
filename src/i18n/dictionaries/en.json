@@ -380,5 +380,50 @@
     "travelerSection": "Traveller information",
     "specialSection": "Special notes",
     "tripContext": "Trip context"
+  },
+  "routeMap": {
+    "tripsNavLabel": "Trips",
+    "mapAriaLabel": "Map of Uganda with the selected trip's route",
+    "dayLabel": "Day {n}",
+    "daysLabel": "Days {from}–{to}",
+    "animals": {
+      "gorilla": "Mountain gorillas",
+      "chimp": "Chimpanzees",
+      "golden": "Golden monkeys",
+      "colobus": "Colobus monkeys",
+      "rhino": "White rhinos",
+      "lion": "Lions",
+      "treelion": "Tree-climbing lions",
+      "leopard": "Leopards",
+      "cheetah": "Cheetahs",
+      "elephant": "Elephants",
+      "giraffe": "Rothschild's giraffes",
+      "buffalo": "Buffalo",
+      "hippo": "Hippos",
+      "croc": "Nile crocodiles",
+      "zebra": "Zebras",
+      "kob": "Uganda kob",
+      "impala": "Impalas",
+      "eland": "Eland",
+      "topi": "Topi",
+      "ostrich": "Ostriches",
+      "shoebill": "Shoebill",
+      "crane": "Crowned cranes",
+      "fisheagle": "Fish eagles",
+      "otter": "Otters",
+      "marabou": "Marabou storks",
+      "birds": "Rich birdlife"
+    },
+    "mapLabels": {
+      "drCongo": "DR Congo",
+      "southSudan": "South Sudan",
+      "kenya": "Kenya",
+      "tanzania": "Tanzania",
+      "rwanda": "Rwanda",
+      "lakeVictoria": "Lake Victoria",
+      "lakeAlbert": "Lake Albert",
+      "lakeKyoga": "Lake Kyoga",
+      "equator": "Equator"
+    }
   }
 }

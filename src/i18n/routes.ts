@@ -29,6 +29,7 @@ const routeMap = {
   customItinerary:   { nl: '/eigen-reisschema',     en: '/custom-itinerary', list: false },
   privacy:           { nl: '/privacybeleid',        en: '/privacy',          list: false },
   terms:             { nl: '/algemene-voorwaarden', en: '/terms',            list: false },
+  routeMap:          { nl: '/routekaart',           en: '/route-map',        list: false },
 } as const
 
 export type RouteKey = keyof typeof routeMap

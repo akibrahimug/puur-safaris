@@ -82,6 +82,7 @@ vi.mock('framer-motion', () => ({
     React.createElement(React.Fragment, null, children),
   useInView: () => true,
   useAnimation: () => ({ start: vi.fn(), stop: vi.fn() }),
+  useReducedMotion: () => false,
 }))
 
 // ── Mock @sanity/client/stega ────────────────────────────────────────────────

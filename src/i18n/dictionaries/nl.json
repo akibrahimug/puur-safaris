@@ -380,5 +380,50 @@
     "travelerSection": "Reizigersinformatie",
     "specialSection": "Bijzonderheden",
     "tripContext": "Reiscontext"
+  },
+  "routeMap": {
+    "tripsNavLabel": "Reizen",
+    "mapAriaLabel": "Kaart van Oeganda met de route van de gekozen reis",
+    "dayLabel": "Dag {n}",
+    "daysLabel": "Dagen {from}–{to}",
+    "animals": {
+      "gorilla": "Berggorilla's",
+      "chimp": "Chimpansees",
+      "golden": "Goudapen",
+      "colobus": "Colobusapen",
+      "rhino": "Witte neushoorns",
+      "lion": "Leeuwen",
+      "treelion": "Boomklimmende leeuwen",
+      "leopard": "Luipaarden",
+      "cheetah": "Jachtluipaarden",
+      "elephant": "Olifanten",
+      "giraffe": "Rothschildgiraffen",
+      "buffalo": "Buffels",
+      "hippo": "Nijlpaarden",
+      "croc": "Nijlkrokodillen",
+      "zebra": "Zebra's",
+      "kob": "Oegandese kobs",
+      "impala": "Impala's",
+      "eland": "Elandantilopen",
+      "topi": "Topi's",
+      "ostrich": "Struisvogels",
+      "shoebill": "Schoenbekooievaar",
+      "crane": "Kroonkraanvogels",
+      "fisheagle": "Afrikaanse zeearenden",
+      "otter": "Otters",
+      "marabou": "Maraboes",
+      "birds": "Rijke vogelwereld"
+    },
+    "mapLabels": {
+      "drCongo": "DR Congo",
+      "southSudan": "Zuid-Soedan",
+      "kenya": "Kenia",
+      "tanzania": "Tanzania",
+      "rwanda": "Rwanda",
+      "lakeVictoria": "Victoriameer",
+      "lakeAlbert": "Albertmeer",
+      "lakeKyoga": "Kyogameer",
+      "equator": "Evenaar"
+    }
   }
 }

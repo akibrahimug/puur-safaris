@@ -167,4 +167,20 @@ export const translatableFields: Record<string, TranslatableFieldConfig> = {
     portableText: ['body'],
     nested: {},
   },
+  mapPlace: {
+    text: ['name', 'shortName', 'placeType', 'about'],
+    textArray: [],
+    portableText: [],
+    nested: {},
+  },
+  routeMapPage: {
+    text: [
+      'heroTitle', 'heroTitleAccent', 'heroIntro',
+      'legendOvernightLabel', 'legendEnRouteLabel', 'legendRouteLabel', 'legendOtherTripLabel',
+      'basesLabel', 'tripLinkLabel', 'wildlifeHeading', 'animalFilterHeading', 'footnote',
+    ],
+    textArray: [],
+    portableText: [],
+    nested: {},
+  },
 }
