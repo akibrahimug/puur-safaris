@@ -229,49 +229,69 @@ describe('proxy — locale routing', () => {
     })
   })
 
-  describe('country-banner decision (x-locale-banner header)', () => {
-    it('flags the banner on /nl for a non-Dutch visitor (target en)', () => {
-      const req = makeRequest('http://localhost/nl/contact', { country: 'US' })
-      const res = proxy(req)
+  describe('country-banner decision (puur_locale_hint cookie)', () => {
+    /** The hint cookie the response sets: its value, '' when deleted, null when untouched. */
+    function hint(res: Response): string | null {
+      const line = (res.headers.get('set-cookie') ?? '')
+        .split(/,(?=\s*\w+=)/)
+        .find((c) => c.trim().startsWith('puur_locale_hint='))
+      if (!line) return null
+      return line.trim().slice('puur_locale_hint='.length).split(';')[0]
+    }
+
+    it('suggests en on /nl for a non-Dutch visitor', () => {
+      const res = proxy(makeRequest('http://localhost/nl/contact', { country: 'US' }))
       expect(res.status).toBe(200)
-      expect(res.headers.get('x-middleware-override-headers')).toContain('x-locale-banner')
+      expect(hint(res)).toBe('en')
     })
 
-    it('does not flag the banner when geo matches the path locale', () => {
-      // A Dutch-country visitor already on /nl → preferred === path → no banner.
-      const req = makeRequest('http://localhost/nl/contact', { country: 'NL' })
-      const res = proxy(req)
-      const overrides = res.headers.get('x-middleware-request-x-locale-banner')
-      expect(overrides).toBe('')
+    it('never forwards the decision as a request header (pages must stay static)', () => {
+      const res = proxy(makeRequest('http://localhost/nl/contact', { country: 'US' }))
+      expect(res.headers.get('x-middleware-override-headers')).toBeNull()
+    })
+
+    it('sets no cookie when geo matches the path locale', () => {
+      const res = proxy(makeRequest('http://localhost/nl/contact', { country: 'NL' }))
+      expect(hint(res)).toBeNull()
     })
 
     it('no banner when the saved choice matches the locale being viewed', () => {
       // Visitor settled on /nl (Dismiss wrote nl) → no banner while on /nl.
-      const req = makeRequest('http://localhost/nl/contact', {
+      const res = proxy(makeRequest('http://localhost/nl/contact', {
         country: 'US',
         cookies: { puur_locale: 'nl' },
-      })
-      const res = proxy(req)
-      const banner = res.headers.get('x-middleware-request-x-locale-banner')
-      expect(banner).toBe('')
+      }))
+      expect(hint(res)).toBeNull()
+    })
+
+    it('clears a stale hint once the banner no longer applies', () => {
+      const res = proxy(makeRequest('http://localhost/nl/contact', {
+        country: 'US',
+        cookies: { puur_locale: 'nl', puur_locale_hint: 'en' },
+      }))
+      expect(hint(res)).toBe('')
+    })
+
+    it('does not rewrite an unchanged hint', () => {
+      const res = proxy(makeRequest('http://localhost/nl/contact', {
+        country: 'US',
+        cookies: { puur_locale_hint: 'en' },
+      }))
+      expect(hint(res)).toBeNull()
     })
 
     it('RE-shows the banner when the visitor navigates back to the wrong locale after choosing', () => {
       // Chose en, then manually opens /nl again → banner returns, offering en.
-      const req = makeRequest('http://localhost/nl/contact', {
+      const res = proxy(makeRequest('http://localhost/nl/contact', {
         country: 'US',
         cookies: { puur_locale: 'en' },
-      })
-      const res = proxy(req)
-      const banner = res.headers.get('x-middleware-request-x-locale-banner')
-      expect(banner).toBe('en')
+      }))
+      expect(hint(res)).toBe('en')
     })
 
     it('targets nl on /en for a Dutch visitor', () => {
-      const req = makeRequest('http://localhost/en/contact', { country: 'NL' })
-      const res = proxy(req)
-      const banner = res.headers.get('x-middleware-request-x-locale-banner')
-      expect(banner).toBe('nl')
+      const res = proxy(makeRequest('http://localhost/en/contact', { country: 'NL' }))
+      expect(hint(res)).toBe('nl')
     })
   })
 

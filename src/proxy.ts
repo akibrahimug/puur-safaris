@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { locales } from './i18n/config'
+import { LOCALE_HINT_COOKIE } from './lib/locale-hint'
 
 const LOCALE_COOKIE = 'NEXT_LOCALE'
 
@@ -154,16 +155,20 @@ export function proxy(request: NextRequest) {
     const preferred = getLocaleChoice(request) ?? getPreferredLocale(request)
     const bannerTarget = preferred !== pathnameLocale ? preferred : ''
 
-    // Headers must be set on the *request* (`NextResponse.next({ request })`)
-    // for Server Components to read them via `headers()`. The root layout reads
-    // `x-locale` for <html lang="…">; the (site) layout reads `x-locale-banner`.
-    const requestHeaders = new Headers(request.headers)
-    requestHeaders.set('x-locale', pathnameLocale)
-    requestHeaders.set('x-locale-banner', bannerTarget)
-
-    const response = NextResponse.next({ request: { headers: requestHeaders } })
-    // Mirror x-locale on the response for observability (and the proxy tests).
+    // The decision goes to the browser in a cookie (see src/lib/locale-hint.ts),
+    // never in a request header: reading headers() in a layout would make every
+    // page render per request instead of coming from the CDN cache. Only write
+    // it when it changes, so most responses carry no Set-Cookie.
+    const response = NextResponse.next()
+    // For observability (and the proxy tests). Nothing reads it to render.
     response.headers.set('x-locale', pathnameLocale)
+    const currentHint = request.cookies.get(LOCALE_HINT_COOKIE)?.value ?? ''
+    if (bannerTarget && bannerTarget !== currentHint) {
+      // Session cookie, readable by JS: it only says which banner to offer.
+      response.cookies.set(LOCALE_HINT_COOKIE, bannerTarget, { path: '/', sameSite: 'lax' })
+    } else if (!bannerTarget && request.cookies.has(LOCALE_HINT_COOKIE)) {
+      response.cookies.delete(LOCALE_HINT_COOKIE)
+    }
     if (request.cookies.has(LOCALE_COOKIE)) {
       response.cookies.delete(LOCALE_COOKIE)
     }

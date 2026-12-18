@@ -3,6 +3,12 @@ import type { NextConfig } from 'next'
 import { getNlRewrites } from './src/i18n/routes'
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Unmatched URLs render src/app/global-not-found.tsx. Needed because the
+    // root layout sits under [lang] (so <html lang> comes from the URL and
+    // pages can be static), which leaves no single root layout for a 404.
+    globalNotFound: true,
+  },
   images: {
     remotePatterns: [
       {

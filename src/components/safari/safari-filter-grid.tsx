@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { Suspense, useMemo } from 'react'
 import { useSearchParams, usePathname, useRouter } from 'next/navigation'
 import { stegaClean } from '@sanity/client/stega'
 import { SafariGrid } from './safari-grid'
@@ -19,14 +19,23 @@ interface FilterGridProps {
   viewAllLabel: string
 }
 
-export function SafariFilterGrid({
-  allTrips,
-  locale,
-  labels,
-  emptyMessage,
-  categoryLabels,
-  viewAllLabel,
-}: FilterGridProps) {
+/**
+ * The trips grid with category pills. The `?category=` filter lives in the URL
+ * and is read on the client (see the Next 16 search-params memory note). The
+ * page is static, so the prerendered HTML shows every trip (good for SEO and
+ * first paint) and the URL's category applies once the page hydrates.
+ */
+export function SafariFilterGrid(props: FilterGridProps) {
+  return (
+    // useSearchParams needs a Suspense boundary in a static page; without it
+    // the build fails ("missing-suspense-with-csr-bailout").
+    <Suspense fallback={<FilterGridView {...props} activeCategory={null} />}>
+      <FilterGridFromUrl {...props} />
+    </Suspense>
+  )
+}
+
+function FilterGridFromUrl(props: FilterGridProps) {
   const searchParams = useSearchParams()
   const pathname = usePathname()
   const router = useRouter()
@@ -35,6 +44,31 @@ export function SafariFilterGrid({
   const activeCategory: Category | null =
     raw && (CATEGORIES as readonly string[]).includes(raw) ? (raw as Category) : null
 
+  const setCategory = (cat: Category | null) => {
+    const params = new URLSearchParams(searchParams.toString())
+    if (cat) params.set('category', cat)
+    else params.delete('category')
+    const query = params.toString()
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
+  }
+
+  return <FilterGridView {...props} activeCategory={activeCategory} onSelect={setCategory} />
+}
+
+function FilterGridView({
+  allTrips,
+  locale,
+  labels,
+  emptyMessage,
+  categoryLabels,
+  viewAllLabel,
+  activeCategory,
+  onSelect,
+}: FilterGridProps & {
+  activeCategory: Category | null
+  /** Absent in the prerendered fallback, before the URL is known. */
+  onSelect?: (cat: Category | null) => void
+}) {
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {}
     for (const cat of CATEGORIES) counts[cat] = 0
@@ -51,20 +85,12 @@ export function SafariFilterGrid({
     ? allTrips.filter((t) => stegaClean(t.category) === activeCategory)
     : allTrips
 
-  const setCategory = (cat: Category | null) => {
-    const params = new URLSearchParams(searchParams.toString())
-    if (cat) params.set('category', cat)
-    else params.delete('category')
-    const query = params.toString()
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
-  }
-
   return (
     <>
       <div className="flex flex-wrap gap-2 mb-10">
         <button
           type="button"
-          onClick={() => setCategory(null)}
+          onClick={() => onSelect?.(null)}
           className={`whitespace-nowrap min-h-[44px] inline-flex items-center rounded-full px-5 py-2 text-sm font-medium transition-all duration-300 cursor-pointer ${
             !activeCategory
               ? 'bg-gold text-white shadow-md'
@@ -78,7 +104,7 @@ export function SafariFilterGrid({
           <button
             type="button"
             key={cat}
-            onClick={() => setCategory(cat)}
+            onClick={() => onSelect?.(cat)}
             className={`whitespace-nowrap min-h-[44px] inline-flex items-center rounded-full px-5 py-2 text-sm font-medium transition-all duration-300 cursor-pointer ${
               activeCategory === cat
                 ? 'bg-gold text-white shadow-md'
